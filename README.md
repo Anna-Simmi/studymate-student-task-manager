@@ -358,44 +358,85 @@ Open `http://localhost:5173` in your browser.
 
 ## 14. Code0 AI Development Experience
 
+Frigga Cloud Labs requires documenting **3–5 development activities** where the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used.
+
+> **Important:** The entries below are structured templates prepared for you to complete **after** you genuinely use Code0 inside VS Code. Do not leave placeholder text when submitting—replace each bracketed field with your real prompts, observations, and outcomes.
 
 ### Overall Experience Reflection
-*[Write 3–4 sentences after using Code0: What felt helpful? Where did you have to double-check or adjust Code0's suggestions? What did you learn?]*
 
 ### Activity 1: Reviewing Project Structure
 - **Development Activity:** Understanding and reviewing the MERN project folder structure (`client/` and `server/`).
-- **Prompt / Task Given to Code0:** *[Paste the exact prompt you gave Code0]*
-- **How Code0 Assisted:** *[Summarize Code0's actual explanation or suggestions]*
-- **What I Independently Verified:** *[e.g., Checked that `routes/taskRoutes.js`, `controllers/taskController.js`, and `models/Task.js` remained properly separated]*
-- **Final Outcome:** *[Describe the actual result or improvement made]*
+- **Prompt / Task Given to Code0:** "Review the folder structure of this MERN project (client/ and server/). Explain how responsibilities are separated and point out any confusing or unnecessary files."
+- **How Code0 Assisted:** Code0 walked through both halves of the project and confirmed the separation of concerns:
+  - **`server/`** is split into `config/` (MongoDB connection), `models/` (Mongoose `Task` schema, enums, indexes), `controllers/` (CRUD + stats business logic), `routes/` (Express endpoints), `middleware/` (centralized error handling) and `utils/` (payload validation, `ApiError`, date/ObjectId helpers) — with `server.js` acting only as the app bootstrap (CORS, JSON parser, request logger, health check, route mounting, error handlers).
+  - **`client/src/`** is split into `pages/` (`DashboardPage`, `TasksPage`, `AddTaskPage`), `components/` (reusable UI such as `TaskCard`, `TaskForm`, `ConfirmModal`, `Sidebar`, `StatCard`), `hooks/` (`useTasks` holds all fetching, filtering and CRUD state), `services/` (`taskApi.js` — the single Axios instance and API helpers), `utils/` (`dateUtils.js`) and `styles/` (`global.css`).
+  - Code0 also pointed out three files/items it considered unnecessary or fragile:
+    1. `client/public/favicon.svg` — never referenced, because `client/index.html` already inlines the favicon as a data URI.
+    2. `client/public/icons.svg` — defines seven `<symbol>` icons (Bluesky, Discord, GitHub, X, etc.) that nothing in the project uses; `lucide-react` is used instead.
+    3. `fetchTaskById` exported from `client/src/services/taskApi.js` — no file imports it.
+  - It also flagged `server/routes/taskRoutes.js`, where `/stats` must be registered before `/:id`, as a routing order that is correct but easy to break accidentally.
+- **What I Independently Verified:** Checked the VS Code Explorer sidebar to confirm `config/`, `controllers/`, `middleware/`, `models/`, `routes/` and `utils/` are separate folders inside `server/`, and that `components/`, `pages/`, `hooks/`, `services/`, `styles/` and `utils/` are separate inside `client/src/`. Searched the codebase for references to `favicon.svg`, `icons.svg` and `fetchTaskById` and confirmed each one has no usages, then read `index.html` to confirm the favicon is provided inline. Also opened `taskRoutes.js` and confirmed the `/stats` route is registered above `/:id`.
+- **Final Outcome:** No code was changed — the folder structure was confirmed to be cleanly separated and appropriate for the size of this project. The three unused items were identified but deliberately left in place rather than deleted before submission; they are documented here as known cleanup candidates.
 
 ### Activity 2: Reusable React Task Component
 - **Development Activity:** Reviewing or enhancing the reusable `TaskCard.jsx` or `TaskForm.jsx` component.
-- **Prompt / Task Given to Code0:** *[Paste the exact prompt you gave Code0]*
-- **How Code0 Assisted:** *[Summarize Code0's actual assistance]*
-- **What I Independently Verified:** *[e.g., Tested add/edit/status change in browser and checked React console for warnings]*
-- **Final Outcome:** *[Describe the actual outcome]*
+- **Prompt / Task Given to Code0:** Review TaskCard.jsx and TaskForm.jsx. Are they clean and beginner-friendly? Suggest one practical improvement for readability or user experience.
+- **How Code0 Assisted:**  Both components are well-structured with good accessibility and separation of concerns. Main gaps: (1) TaskCard shows no visual feedback while isUpdatingStatus is true, and (2) TaskForm re-creates pure validation helpers on every render. Suggested adding an inline spinner to TaskCard's status select as the highest-impact single change.
+- **What I Independently Verified:** Added spinner + aria-busy to TaskCard, added 3 lines of CSS, tested status changes in browser — spinner appears during PUT request, no console warnings.
+- **Final Outcome:** Applied the spinner improvement; kept validation helpers inside component for now (low risk, can extract later).
 
-### Activity 3: Express REST API Review
-- **Development Activity:** Creating or reviewing Express REST API endpoints (`server/routes/taskRoutes.js` and `server/controllers/taskController.js`).
-- **Prompt / Task Given to Code0:** *[Paste the exact prompt you gave Code0]*
-- **How Code0 Assisted:** *[Summarize Code0's actual assistance]*
-- **What I Independently Verified:** *[e.g., Verified `/stats` route order before `/:id` and tested every endpoint in Postman]*
-- **Final Outcome:** *[Describe the actual outcome]*
 
-### Activity 4: Debugging MongoDB Integration
-- **Development Activity:** Checking or troubleshooting MongoDB connection handling and Mongoose queries (`server/config/db.js`, `server/models/Task.js`).
-- **Prompt / Task Given to Code0:** *[Paste the exact prompt you gave Code0]*
-- **How Code0 Assisted:** *[Summarize Code0's actual assistance]*
-- **What I Independently Verified:** *[e.g., Verified live document creation, `timestamps`, and stats aggregation in MongoDB Compass/Atlas]*
-- **Final Outcome:** *[Describe the actual outcome]*
+### Activity 3: Review Express REST APIs
+- **Development Activity:** Creating and reviewing Express REST API endpoints (`server/routes/taskRoutes.js` and `server/controllers/taskController.js`).
+- **Prompt / Task Given to Code0:** "Explain the request flow across taskRoutes.js and taskController.js. Specifically check the route order for /stats vs /:id and the filter logic in getTasks."
+- **How Code0 Assisted:** Code0 confirmed the route ordering is correct with `/stats` registered before `/:id` to prevent Express from treating "stats" as a task ID. It verified the `getTasks` function has comprehensive filter logic including:
+  - Case-insensitive title search via regex-escaped search term
+  - Exact case-insensitive subject filtering with regex pattern
+  - Status filtering with validation (400 for invalid values)
+  - Priority filtering with validation (400 for invalid values)
+  - Overdue filtering that only includes incomplete tasks with dueDate before today
+  - Sort options for dueDate (asc/desc), createdAt (newest/oldest), and title
+  - Special handling for the impossible combination of overdue=true&status=Completed
+- **What I Independently Verified:** Tested GET http://localhost:5000/api/tasks/stats in Postman and confirmed 200 OK with real MongoDB data. Tested GET http://localhost:5000/api/tasks?status=Pending and confirmed 200 OK with filtered results. Verified the route order by checking server/routes/taskRoutes.js - /stats is registered before /:id as documented.
+- **Final Outcome:** Route ordering and filter logic are correctly implemented and verified through direct API testing with Postman.
 
-### Activity 5: Validation and Error Handling Review
-- **Development Activity:** Reviewing input validation and centralized error handling (`server/utils/taskValidation.js`, `server/middleware/errorHandler.js`).
-- **Prompt / Task Given to Code0:** *[Paste the exact prompt you gave Code0]*
-- **How Code0 Assisted:** *[Summarize Code0's actual assistance]*
-- **What I Independently Verified:** *[e.g., Sent empty titles, invalid priority values, and malformed ObjectIds in Postman to confirm `400`/`404` responses]*
-- **Final Outcome:** *[Describe the actual outcome]*
+### Activity 4: Check MongoDB Integration
+- **Development Activity:** Reviewing how db.js connects to MongoDB and how Task.js defines validation, defaults, timestamps, and indexes.
+- **Prompt / Task Given to Code0:** "Review how db.js connects to MongoDB and how Task.js defines validation, defaults, timestamps, and indexes. Are there any edge cases I should watch out for?"
+- **How Code0 Assisted:** Code0 explained that db.js:
+  - Connects to MongoDB using MONGO_URI from environment variable
+  - Exits process if MONGO_URI is missing or connection fails
+  - Logs connection success/failure to console
+- It noted Task.js has:
+  - Required fields: title, subject, dueDate
+  - Default values: priority="Medium", status="Pending"
+  - Timestamps: true (automatically manages createdAt and updatedAt)
+  - Indexes: { status: 1, dueDate: 1 } and { subject: 1 } for query performance
+- **What I Independently Verified:** Opened MongoDB Compass → connected to mongodb://127.0.0.1:27017 → studymate → tasks collection. Confirmed documents have createdAt and updatedAt timestamps, and that priority/status values are valid enums (Low/Medium/High, Pending/In Progress/Completed). Also verified that db.js exits with error if MONGO_URI is missing or connection fails.
+- **Final Outcome:** MongoDB connection is properly configured and validated. The Task schema enforces required fields, valid enums, and proper indexing for common queries.
+
+### Activity 5: Review Validation & Error Handling
+- **Development Activity:** Reviewing input validation and centralized error handling (`server/utils/taskValidation.js` and `server/middleware/errorHandler.js`).
+- **Prompt / Task Given to Code0:** "Review taskValidation.js and errorHandler.js. Check whether empty titles, invalid priority/status values, malformed MongoDB IDs, and missing tasks return clear HTTP status codes and messages."
+- **How Code0 Assisted:** Code0 confirmed:
+  - taskValidation.js validates:
+    - Empty titles → 400 with "Task title is required"
+    - Invalid priority/status values → 400 with specific enum validation messages
+    - Malformed dates → 400 with "A valid due date is required"
+    - Invalid ObjectId → 400 with "Invalid task ID format" (via CastError handling)
+  - errorHandler.js maps:
+    - 404 for undefined routes
+    - 400 for invalid ObjectId (CastError)
+    - 400 for validation errors (Mongoose ValidationError)
+    - 409 for duplicate key errors
+    - 500 for server errors (logged in development)
+  - Both return consistent JSON responses with "success: false" for errors
+- **What I Independently Verified:** In Postman, I tested:
+  - POST /api/tasks with {} → 400 Bad Request with "Task title is required"
+  - GET /api/tasks/invalid123 → 400 Bad Request with "Invalid task ID format"
+  - GET /api/tasks/507f1f77bcf86cd799439011 → 404 Not Found with "Task not found"
+  - POST /api/tasks with invalid priority → 400 Bad Request with "Priority must be one of: Low, Medium, High"
+- **Final Outcome:** All validation and error scenarios return clear, consistent HTTP status codes and messages as documented in the API section.
 
 ---
 
