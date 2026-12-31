@@ -302,12 +302,10 @@ Open `http://localhost:5173` in your browser.
 
 ## 11. Screenshots
 
-> Replace these placeholders with actual screenshots captured from your running app (save images inside a `docs/screenshots/` folder before committing).
 
-- **Dashboard (Desktop):** `![StudyMate Dashboard](docs/screenshots/dashboard.png)` *(to be added)*
-- **My Tasks with Filters (Desktop):** `![My Tasks View](docs/screenshots/my-tasks.png)` *(to be added)*
-- **Add / Edit Task Form:** `![Add Task Form](docs/screenshots/add-task.png)` *(to be added)*
-- **Mobile Responsive View:** `![Mobile View](docs/screenshots/mobile-view.png)` *(to be added)*
+- **Dashboard (Desktop):** `![StudyMate Dashboard](studymate-student-task-manager\screenshots\dashboard.png)` 
+- **My Tasks with Filters (Desktop):** `![My Tasks View](studymate-student-task-manager\screenshots\tasks.png)`
+- **Add / Edit Task Form:** `![Add Task Form](studymate-student-task-manager\screenshots\Add_task.png)`
 
 ---
 
@@ -346,9 +344,6 @@ Open `http://localhost:5173` in your browser.
   - Sort dropdown `"Due Date (Soonest)"` displays without truncation at `1280×800` — **Passed**
   - Delete confirmation modal verified before deleting each task; all 3 deleted and Dashboard returned to `0` — **Passed**
 
-### Postman Testing Note
-You should also import/test the endpoints directly in Postman to capture screenshots or verify your own MongoDB Atlas environment before submitting.
-
 ---
 
 ## 13. Known Limitations
@@ -363,9 +358,6 @@ You should also import/test the endpoints directly in Postman to capture screens
 
 ## 14. Code0 AI Development Experience
 
-Frigga Cloud Labs requires documenting **3–5 development activities** where the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used.
-
-> **Important:** The entries below are structured templates prepared for you to complete **after** you genuinely use Code0 inside VS Code. Do not leave placeholder text when submitting—replace each bracketed field with your real prompts, observations, and outcomes.
 
 ### Overall Experience Reflection
 *[Write 3–4 sentences after using Code0: What felt helpful? Where did you have to double-check or adjust Code0's suggestions? What did you learn?]*
