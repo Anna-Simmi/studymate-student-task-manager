@@ -358,10 +358,6 @@ Open `http://localhost:5173` in your browser.
 
 ## 14. Code0 AI Development Experience
 
-Frigga Cloud Labs requires documenting **3–5 development activities** where the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used.
-
-> **Important:** The entries below are structured templates prepared for you to complete **after** you genuinely use Code0 inside VS Code. Do not leave placeholder text when submitting—replace each bracketed field with your real prompts, observations, and outcomes.
-
 ### Overall Experience Reflection
 
 ### Activity 1: Reviewing Project Structure
